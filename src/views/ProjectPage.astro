@@ -52,10 +52,13 @@ const credits = [
 >
   <article>
     {/* Portada a pantalla completa */}
-    <header class="relative h-svh w-full overflow-hidden bg-canopy">
-      <ProjectMedia project={project} sizes="100vw" priority playing />
+    <header data-hero class="relative h-svh w-full overflow-hidden bg-canopy">
+      <div data-hero-media class="absolute inset-0">
+        <ProjectMedia project={project} sizes="100vw" priority playing />
+      </div>
       <div class="absolute inset-0 bg-linear-to-b from-canopy/50 via-transparent to-canopy"></div>
-      <div class="absolute inset-x-0 bottom-0 px-5 pb-10 sm:px-10 sm:pb-14">
+      <div data-hero-shade class="pointer-events-none absolute inset-0 bg-canopy opacity-0" aria-hidden="true"></div>
+      <div data-hero-text class="absolute inset-x-0 bottom-0 px-5 pb-10 sm:px-10 sm:pb-14">
         <p class="text-sm font-medium text-gold">{project.category}</p>
         <SplitHeading
           as="h1"

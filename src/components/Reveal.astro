@@ -10,6 +10,6 @@ interface Props {
 const { class: className, delay = 0 } = Astro.props;
 ---
 
-<div data-reveal class={cn(className)} style={`--reveal-delay:${delay}ms`}>
+<div data-reveal class={cn(className)} style={`--lag:${delay / 10}`}>
   <slot />
 </div>

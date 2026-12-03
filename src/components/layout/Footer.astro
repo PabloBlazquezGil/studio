@@ -1,29 +1,20 @@
 ---
 import { ArrowRight } from '@lucide/astro';
-import FooterColumn from './FooterColumn.astro';
 import LogoMark from '@/components/brand/LogoMark.astro';
 import LanguageSwitch from './LanguageSwitch.astro';
 import { author, socialLinks } from '@/lib/data';
-import { isProjectPath, isRoute, normalizePath, path, toLang } from '@/i18n/routes';
+import { isRoute, normalizePath, path, toLang } from '@/i18n/routes';
 import { useTranslations } from '@/i18n/ui';
 
 const lang = toLang(Astro.currentLocale);
 const t = useTranslations(lang);
 const contact = path('contact', lang);
 
-const siteMap = [
-  { href: path('home', lang), label: t.nav.home },
-  { href: path('work', lang), label: t.nav.work },
-  { href: path('services', lang), label: t.nav.services },
-  { href: path('about', lang), label: t.nav.about },
-  { href: contact, label: t.nav.contact },
-];
-
 const year = new Date().getFullYear();
 
-// La llamada final sobra donde ya hay una justo encima (proyecto, servicios) o donde ya estás en el formulario.
+// La llamada final "Trabaja conmigo" solo aparece en la página de presupuesto/contacto.
 const pathname = normalizePath(Astro.url.pathname);
-const showCta = !(isRoute(pathname, 'contact') || isRoute(pathname, 'services') || isProjectPath(pathname));
+const showCta = isRoute(pathname, 'contact');
 ---
 
 <footer class="bg-canopy text-linen">
@@ -50,18 +41,30 @@ const showCta = !(isRoute(pathname, 'contact') || isRoute(pathname, 'services') 
       </section>
       )}
 
-      <div class="border-t border-linen/10 px-5 py-12 sm:px-10">
-        <div class="grid grid-cols-2 gap-10 sm:grid-cols-4">
-          <div class="col-span-2">
-            <LogoMark class="h-12 text-linen" />
-            <p class="mt-4 font-headline text-2xl uppercase">{author.name}</p>
-            <p class="mt-2 max-w-xs text-sm text-linen/60">{t.footer.tagline}</p>
-          </div>
-          <FooterColumn title={t.footer.sitemap} links={siteMap} />
-          <FooterColumn title={t.footer.social} links={socialLinks} external />
+      <div class="border-t border-linen/10 px-5 py-8 sm:px-10">
+        <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+          <a href={path('home', lang)} class="flex items-center gap-3" aria-label={author.name}>
+            <LogoMark class="h-8 text-linen" />
+            <span class="font-headline text-xl uppercase">{author.name}</span>
+          </a>
+          <ul class="-mx-2 flex flex-wrap text-sm text-linen/70">
+            {
+              socialLinks.map((link) => (
+                <li>
+                  <a
+                    href={link.href}
+                    class="block px-2 py-3 hover:text-gold"
+                    {...(link.href.startsWith('mailto:') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
         </div>
 
-        <div class="mt-12 flex flex-col gap-1 border-t border-linen/10 pt-6 text-xs text-linen/60 sm:flex-row sm:items-center sm:justify-between">
+        <div class="mt-4 flex flex-col gap-1 border-t border-linen/10 pt-4 text-xs text-linen/60 sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {year} {author.name}
           </p>

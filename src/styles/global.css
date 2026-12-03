@@ -133,6 +133,12 @@
   }
 }
 
+@layer base {
+  [data-progress] {
+    display: none;
+  }
+}
+
 /*
   ── Scrollytelling con CSS puro ───────────────────────────────────
   Animaciones guiadas por el scroll (animation-timeline: view()). Solo se animan `transform` y
@@ -250,7 +256,7 @@
         animation-timing-function: linear;
         animation-fill-mode: both;
         animation-timeline: --reveal;
-        animation-range: entry 0% entry 55%;
+        animation-range: entry calc(var(--lag, 0) * 1%) entry calc(55% + var(--lag, 0) * 1%);
       }
       [data-reveal]::after {
         content: '';
@@ -263,7 +269,45 @@
         animation-timing-function: linear;
         animation-fill-mode: both;
         animation-timeline: --reveal;
-        animation-range: entry 0% entry 90%;
+        animation-range: entry calc(var(--lag, 0) * 1%) entry calc(90% + var(--lag, 0) * 1%);
+      }
+
+      /*
+        Cabeceras de página: al bajar, la etiqueta y lo que acompaña al titular suben y se
+        funden (el titular ya tiene su propio movimiento). Misma idea que el hero de portada.
+      */
+      @keyframes intro-leave {
+        to {
+          opacity: 0;
+          transform: translateY(-3rem);
+        }
+      }
+      [data-intro] {
+        view-timeline: --intro block;
+      }
+      [data-intro] > :not([data-title]) {
+        animation-name: intro-leave;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --intro;
+        animation-range: exit 0% exit 80%;
+      }
+
+      /* Barra de progreso de lectura: una línea dorada que se llena con el scroll de la página. */
+      @keyframes progress-fill {
+        from {
+          transform: scaleX(0);
+        }
+        to {
+          transform: scaleX(1);
+        }
+      }
+      [data-progress] {
+        display: block;
+        animation-name: progress-fill;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root block);
       }
 
       /* Parallax de imágenes: se mueven más despacio que el marco mientras cruza la pantalla. */
