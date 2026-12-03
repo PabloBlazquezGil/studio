@@ -20,6 +20,8 @@ const lang = toLang(Astro.currentLocale);
 const t = useTranslations(lang);
 ---
 
+{/* El póster del primer clip es lo primero que se ve (y el candidato a LCP): se pide ya y con prioridad. */}
+{slides[0] && posterFor(slides[0].videoUrl) && <link rel="preload" as="image" href={posterFor(slides[0].videoUrl)} fetchpriority="high" />}
 {/* Pista alta + escenario `sticky`: el hero se queda fijo mientras se abre (ver global.css). */}
 <div data-pin-track>
 <section
@@ -140,6 +142,20 @@ const t = useTranslations(lang);
 
     const running = () => !userPaused && visible && !document.hidden;
 
+    // El póster se ve al instante. El clip (varios MB) no empieza a bajarse hasta que hay intención
+    // (scroll, toque, tecla) o pasan 2,5 s desde la carga: así no compite con el resto de la página
+    // en móvil y no retrasa el primer render útil.
+    let ready = false;
+    const markReady = () => {
+      if (ready) return;
+      ready = true;
+      show(current);
+    };
+    window.addEventListener('load', () => setTimeout(markReady, 2500), { once: true });
+    for (const type of ['scroll', 'pointerdown', 'keydown', 'touchstart'] as const) {
+      window.addEventListener(type, markReady, { once: true, passive: true });
+    }
+
     // El siguiente clip solo se empieza a descargar cuando el actual ya puede reproducirse:
     // así el primero no compite por el ancho de banda (en móvil, la diferencia es de segundos).
     const videoAt = (i: number) => slides[i]?.querySelector<HTMLVideoElement>('video') ?? null;
@@ -151,10 +167,10 @@ const t = useTranslations(lang);
     const playVideo = (play: boolean) => {
       slides.forEach((_, i) => {
         const video = videoAt(i);
-        if (video) controlLoopVideo(video, i === current, play && i === current);
+        if (video) controlLoopVideo(video, ready && i === current, play && ready && i === current);
       });
       const active = videoAt(current);
-      if (!active) return;
+      if (!active || !ready) return;
       if (active.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) preloadNext();
       else active.addEventListener('canplaythrough', preloadNext, { once: true });
     };
