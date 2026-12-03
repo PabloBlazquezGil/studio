@@ -200,6 +200,61 @@
       }
 
       /*
+        Portada fijada (como una pista de cine): el escenario queda `sticky` 180svh mientras el
+        scroll de la página manda. 1) el marco del vídeo se abre de ~60 % a pantalla completa
+        (`scale`), 2) el vídeo se acerca y se oscurece, 3) el texto sube y se funde, y entonces la
+        portada se suelta. Rangos en longitud sobre scroll(root): la pista mide 280svh.
+      */
+      @keyframes pin-open {
+        from {
+          transform: scale(0.6);
+        }
+      }
+      @keyframes pin-zoom {
+        to {
+          transform: scale(1.25);
+        }
+      }
+      @keyframes pin-shade {
+        to {
+          opacity: 0.75;
+        }
+      }
+      @keyframes pin-text {
+        to {
+          opacity: 0;
+          transform: translateY(-22svh);
+        }
+      }
+      [data-pin-track] {
+        height: 280svh;
+      }
+      [data-pin-frame],
+      [data-pin-media],
+      [data-pin-shade],
+      [data-pin-text] {
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root block);
+      }
+      [data-pin-frame] {
+        animation-name: pin-open;
+        animation-range: 0px 90svh;
+      }
+      [data-pin-media] {
+        animation-name: pin-zoom;
+        animation-range: 90svh 180svh;
+      }
+      [data-pin-shade] {
+        animation-name: pin-shade;
+        animation-range: 90svh 180svh;
+      }
+      [data-pin-text] {
+        animation-name: pin-text;
+        animation-range: 110svh 175svh;
+      }
+
+      /*
         Titulares: se desplazan algo más despacio que la página (el offset crece con el scroll),
         entran con un fundido y se funden al salir por arriba. En reposo (a mitad de recorrido) el
         desplazamiento es 0, así que el titular de cabecera se ve igual que sin animación.

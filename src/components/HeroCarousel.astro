@@ -20,13 +20,15 @@ const lang = toLang(Astro.currentLocale);
 const t = useTranslations(lang);
 ---
 
+{/* Pista alta + escenario `sticky`: el hero se queda fijo mientras se abre (ver global.css). */}
+<div data-pin-track>
 <section
-  data-hero
   data-hero-carousel
   data-duration={SLIDE_DURATION}
-  class="relative h-svh w-full overflow-hidden bg-canopy"
+  class="sticky top-0 h-svh w-full overflow-hidden bg-canopy"
 >
-  <div data-hero-media class="absolute inset-0">
+  <div data-pin-frame class="absolute inset-0 overflow-hidden">
+  <div data-pin-media class="absolute inset-0">
     {
       slides.map((slide, index) => (
         <div
@@ -54,10 +56,11 @@ const t = useTranslations(lang);
   </div>
 
   <div class="absolute inset-0 bg-linear-to-b from-canopy/60 via-transparent to-canopy/70"></div>
+  </div>
   {/* Velo que se opaca al bajar (scroll-driven, ver global.css): en reposo es transparente. */}
-  <div data-hero-shade class="pointer-events-none absolute inset-0 bg-canopy opacity-0" aria-hidden="true"></div>
+  <div data-pin-shade class="pointer-events-none absolute inset-0 bg-canopy opacity-0" aria-hidden="true"></div>
 
-  <div data-hero-text class="absolute inset-x-0 bottom-0 z-10 px-5 pb-8 sm:px-10 sm:pb-10">
+  <div data-pin-text class="absolute inset-x-0 bottom-0 z-10 px-5 pb-8 sm:px-10 sm:pb-10">
     {
       slides.map((slide, index) => (
         <a
@@ -108,13 +111,14 @@ const t = useTranslations(lang);
 
   <a
     href="#trabajos-destacados"
-    data-hero-text
+    data-pin-text
     aria-label={t.hero.seeWork}
     class="absolute bottom-8 right-5 z-10 hidden items-center gap-2 text-xs font-medium text-linen/70 transition-colors hover:text-gold sm:flex sm:right-10 sm:bottom-10"
   >
     {t.hero.scroll} <span aria-hidden="true" class="block h-8 w-px animate-pulse bg-gold"></span>
   </a>
 </section>
+</div>
 
 <script>
   import { controlLoopVideo } from '@/scripts/loop-video';
