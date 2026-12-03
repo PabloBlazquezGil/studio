@@ -133,16 +133,257 @@
   }
 }
 
-/* ── Aparición al entrar en pantalla (Reveal) ───────────────────── */
-[data-reveal] {
-  transition:
-    opacity 0.7s ease-out,
-    translate 0.7s ease-out;
-  transition-delay: var(--reveal-delay, 0ms);
+@layer base {
+  [data-progress] {
+    display: none;
+  }
 }
-@media (prefers-reduced-motion: no-preference) {
-  html.js [data-reveal]:not(.is-visible) {
-    opacity: 0;
-    translate: 0 2rem;
+
+/*
+  ── Scrollytelling con CSS puro ───────────────────────────────────
+  Animaciones guiadas por el scroll (animation-timeline: view()). Solo se animan `transform` y
+  `opacity`, que van en el compositor y no provocan reflow ni layout shift.
+
+  Todo vive dentro de DOS condiciones. Fuera de ellas no existe ninguna regla que oculte o mueva
+  contenido, así que el estado por defecto es siempre el final, visible y quieto:
+   · @supports (animation-timeline: view())  → navegadores sin soporte ven la página estática.
+   · prefers-reduced-motion: no-preference    → con "reducir movimiento" todo queda quieto.
+*/
+@layer components {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      /*
+        Se usan las propiedades `animation-*` sueltas, NO el atajo `animation`: el atajo reinicia
+        `animation-timeline`, y el minificador de CSS fusiona ambos en un atajo que Chrome ignora.
+      */
+
+      /* Portada: el clip se acerca y se oscurece; el texto sube y se funde. */
+      @keyframes hero-zoom {
+        to {
+          transform: scale(1.25);
+        }
+      }
+      @keyframes hero-shade {
+        to {
+          opacity: 0.75;
+        }
+      }
+      @keyframes hero-text {
+        to {
+          opacity: 0;
+          transform: translateY(-22svh);
+        }
+      }
+      [data-hero] {
+        view-timeline: --hero block;
+      }
+      [data-hero-media] {
+        animation-name: hero-zoom;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --hero;
+        animation-range: exit 0% exit 100%;
+      }
+      [data-hero-shade] {
+        animation-name: hero-shade;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --hero;
+        animation-range: exit 0% exit 100%;
+      }
+      [data-hero-text] {
+        animation-name: hero-text;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --hero;
+        animation-range: exit 0% exit 70%;
+      }
+
+      /*
+        Portada fijada (como una pista de cine): el escenario queda `sticky` 180svh mientras el
+        scroll de la página manda. 1) el marco del vídeo se abre de ~60 % a pantalla completa
+        (`scale`), 2) el vídeo se acerca y se oscurece, 3) el texto sube y se funde, y entonces la
+        portada se suelta. Rangos en longitud sobre scroll(root): la pista mide 280svh.
+      */
+      @keyframes pin-open {
+        from {
+          transform: scale(0.6);
+        }
+      }
+      @keyframes pin-zoom {
+        to {
+          transform: scale(1.25);
+        }
+      }
+      @keyframes pin-shade {
+        to {
+          opacity: 0.75;
+        }
+      }
+      @keyframes pin-text {
+        to {
+          opacity: 0;
+          transform: translateY(-22svh);
+        }
+      }
+      [data-pin-track] {
+        height: 280svh;
+      }
+      [data-pin-frame],
+      [data-pin-media],
+      [data-pin-shade],
+      [data-pin-text] {
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root block);
+      }
+      [data-pin-frame] {
+        animation-name: pin-open;
+        animation-range: 0px 90svh;
+      }
+      [data-pin-media] {
+        animation-name: pin-zoom;
+        animation-range: 90svh 180svh;
+      }
+      [data-pin-shade] {
+        animation-name: pin-shade;
+        animation-range: 90svh 180svh;
+      }
+      [data-pin-text] {
+        animation-name: pin-text;
+        animation-range: 110svh 175svh;
+      }
+
+      /*
+        Titulares: se desplazan algo más despacio que la página (el offset crece con el scroll),
+        entran con un fundido y se funden al salir por arriba. En reposo (a mitad de recorrido) el
+        desplazamiento es 0, así que el titular de cabecera se ve igual que sin animación.
+      */
+      @keyframes title-drift {
+        0% {
+          opacity: 0;
+          transform: translateY(-1.5rem);
+        }
+        18% {
+          opacity: 1;
+        }
+        70% {
+          transform: translateY(0);
+        }
+        78% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(1.25rem);
+        }
+      }
+      [data-title] {
+        animation-name: title-drift;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: cover;
+      }
+
+      /*
+        Bloques: pasan de borrosos a nítidos al entrar. NO se anima `filter`: una capa superpuesta
+        con un `backdrop-filter` fijo se desvanece con `opacity`. Como el bloque tiene opacidad < 1
+        mientras entra, es la "raíz del backdrop" y la capa solo desenfoca su propio contenido. El
+        bloque se hace opaco (0–55 % de la entrada) antes de quedar nítido (hasta el 90 %), para que
+        el desenfoque se aprecie con el contenido ya visible.
+      */
+      @keyframes reveal-rise {
+        from {
+          opacity: 0;
+          transform: translateY(2.5rem);
+        }
+      }
+      @keyframes reveal-unblur {
+        to {
+          opacity: 0;
+        }
+      }
+      [data-reveal] {
+        position: relative;
+        view-timeline: --reveal block;
+        animation-name: reveal-rise;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --reveal;
+        animation-range: entry calc(var(--lag, 0) * 1%) entry calc(55% + var(--lag, 0) * 1%);
+      }
+      [data-reveal]::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 20;
+        pointer-events: none;
+        backdrop-filter: blur(10px);
+        animation-name: reveal-unblur;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --reveal;
+        animation-range: entry calc(var(--lag, 0) * 1%) entry calc(90% + var(--lag, 0) * 1%);
+      }
+
+      /*
+        Cabeceras de página: al bajar, la etiqueta y lo que acompaña al titular suben y se
+        funden (el titular ya tiene su propio movimiento). Misma idea que el hero de portada.
+      */
+      @keyframes intro-leave {
+        to {
+          opacity: 0;
+          transform: translateY(-3rem);
+        }
+      }
+      [data-intro] {
+        view-timeline: --intro block;
+      }
+      [data-intro] > :not([data-title]) {
+        animation-name: intro-leave;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --intro;
+        animation-range: exit 0% exit 80%;
+      }
+
+      /* Barra de progreso de lectura: una línea dorada que se llena con el scroll de la página. */
+      @keyframes progress-fill {
+        from {
+          transform: scaleX(0);
+        }
+        to {
+          transform: scaleX(1);
+        }
+      }
+      [data-progress] {
+        display: block;
+        animation-name: progress-fill;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root block);
+      }
+
+      /* Parallax de imágenes: se mueven más despacio que el marco mientras cruza la pantalla. */
+      @keyframes parallax-shift {
+        from {
+          transform: translateY(calc(var(--parallax, 8) * -1%));
+        }
+        to {
+          transform: translateY(calc(var(--parallax, 8) * 1%));
+        }
+      }
+      :has(> [data-parallax]) {
+        view-timeline: --parallax block;
+      }
+      [data-parallax] {
+        animation-name: parallax-shift;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --parallax;
+        animation-range: cover;
+      }
+    }
   }
 }

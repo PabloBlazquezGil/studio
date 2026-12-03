@@ -25,7 +25,7 @@ const parsed = lines.map((line) =>
 );
 ---
 
-<Tag class={cn('font-headline uppercase', className)} aria-label={label} data-split data-immediate={immediate ? '' : undefined}>
+<Tag class={cn('font-headline uppercase', className)} aria-label={label} data-split data-title data-immediate={immediate ? '' : undefined}>
   {
     parsed.map((parts) => (
       <span class="block overflow-hidden pb-[0.06em]" aria-hidden="true">

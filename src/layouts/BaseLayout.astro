@@ -105,11 +105,6 @@ const defaultAlternate = alternates.find((a) => a.lang === 'es');
     <meta name="twitter:image" content={ogImage} />
     {ogImageAlt && <meta name="twitter:image:alt" content={ogImageAlt} />}
     {structuredData && <script type="application/ld+json" set:html={structuredData} />}
-
-    <!-- Las animaciones de entrada solo ocultan el contenido si JavaScript va a mostrarlo después. -->
-    <script is:inline>
-      document.documentElement.classList.add('js');
-    </script>
   </head>
   <body class="font-body antialiased">
     <a
@@ -118,6 +113,7 @@ const defaultAlternate = alternates.find((a) => a.lang === 'es');
     >
       {t.site.skipToContent}
     </a>
+    <div data-progress class="pointer-events-none fixed inset-x-0 top-0 z-[80] h-0.5 origin-left bg-gold" aria-hidden="true"></div>
     <Header />
     <main id="contenido" tabindex="-1" class="outline-none">
       {/*
