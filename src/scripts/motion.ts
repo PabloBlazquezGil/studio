@@ -36,10 +36,21 @@ function splitHeadings() {
   });
 }
 
-/*
- * Hero, parallax y aparición de bloques/titulares ya NO viven aquí: son CSS puro con
- * animation-timeline (ver global.css). Aquí queda el scroll suave y lo que ya existía.
- */
+/** El contenido se desplaza más despacio que la página mientras cruza la pantalla. */
+function parallax() {
+  document.querySelectorAll<HTMLElement>('[data-parallax]').forEach((node) => {
+    const amount = Number(node.dataset.parallax) || 8;
+    gsap.fromTo(
+      node,
+      { yPercent: -amount },
+      {
+        yPercent: amount,
+        ease: 'none',
+        scrollTrigger: { trigger: node.parentElement, start: 'top bottom', end: 'bottom top', scrub: true },
+      },
+    );
+  });
+}
 
 /** Dos filas de texto gigante que se desplazan en sentidos opuestos. */
 function marquee() {
@@ -51,11 +62,43 @@ function marquee() {
   });
 }
 
+/** Al bajar, el vídeo de la home se acerca y se oscurece mientras la página sube por encima. */
+function heroZoom() {
+  const section = document.querySelector<HTMLElement>('[data-hero]');
+  const media = section?.querySelector<HTMLElement>('[data-hero-media]');
+  if (!section || !media) return;
+  gsap.to(media, {
+    scale: 1.15,
+    opacity: 0.4,
+    ease: 'none',
+    scrollTrigger: { trigger: section, start: 'top top', end: 'bottom top', scrub: true },
+  });
+}
+
+/** Aparece con un fundido y un ligero desplazamiento la primera vez que entra en pantalla (Reveal). */
+function reveal() {
+  const nodes = document.querySelectorAll<HTMLElement>('[data-reveal]');
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      });
+    },
+    { threshold: 0.1 },
+  );
+  nodes.forEach((node) => observer.observe(node));
+}
+
 smoothScroll();
+reveal();
 initLoopVideos();
 if (!reduced) {
   splitHeadings();
+  parallax();
   marquee();
+  heroZoom();
 }
 // Recalcula las animaciones cuando ya se conoce la altura real de la página.
 window.addEventListener('load', () => ScrollTrigger.refresh());

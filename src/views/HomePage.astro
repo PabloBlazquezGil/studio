@@ -93,8 +93,8 @@ const slides = heroSlides.flatMap((slide) => {
       </div>
       <ul class="border-t border-linen/15">
         {
-          services.map((service, index) => (
-            <li data-reveal style={`--lag:${index * 8}`}>
+          services.map((service) => (
+            <li>
               <a
                 href={servicePath(service.slug, lang)}
                 class="group flex items-start justify-between gap-6 border-b border-linen/15 py-6 transition-colors hover:border-gold/60"

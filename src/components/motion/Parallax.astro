@@ -14,6 +14,6 @@ interface Props {
 const { class: className, amount = 8 } = Astro.props;
 ---
 
-<div data-parallax style={`--parallax:${amount}`} class={cn('absolute inset-x-0 inset-y-[-10%]', className)}>
+<div data-parallax={amount} class={cn('absolute inset-x-0 inset-y-[-10%]', className)}>
   <slot />
 </div>
