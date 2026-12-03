@@ -54,8 +54,10 @@ const t = useTranslations(lang);
   </div>
 
   <div class="absolute inset-0 bg-linear-to-b from-canopy/60 via-transparent to-canopy/70"></div>
+  {/* Velo que se opaca al bajar (scroll-driven, ver global.css): en reposo es transparente. */}
+  <div data-hero-shade class="pointer-events-none absolute inset-0 bg-canopy opacity-0" aria-hidden="true"></div>
 
-  <div class="absolute inset-x-0 bottom-0 z-10 px-5 pb-8 sm:px-10 sm:pb-10">
+  <div data-hero-text class="absolute inset-x-0 bottom-0 z-10 px-5 pb-8 sm:px-10 sm:pb-10">
     {
       slides.map((slide, index) => (
         <a
@@ -106,6 +108,7 @@ const t = useTranslations(lang);
 
   <a
     href="#trabajos-destacados"
+    data-hero-text
     aria-label={t.hero.seeWork}
     class="absolute bottom-8 right-5 z-10 hidden items-center gap-2 text-xs font-medium text-linen/70 transition-colors hover:text-gold sm:flex sm:right-10 sm:bottom-10"
   >
