@@ -24,7 +24,7 @@ const site = Astro.site ?? new URL(Astro.url.origin);
     <ol class="border-t border-linen/15">
       {
         services.map((service, index) => (
-          <li data-reveal style={`--lag:${index * 6}`}>
+          <li>
             <a
               href={servicePath(service.slug, lang)}
               class="group grid gap-3 border-b border-linen/15 py-8 transition-colors hover:border-gold/60 md:grid-cols-[6rem_2fr_3fr_auto] md:items-center md:gap-8"
