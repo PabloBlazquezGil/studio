@@ -22,6 +22,22 @@ export const routes = {
 } satisfies Record<string, Record<Lang, string>>;
 export type RouteKey = keyof typeof routes;
 
+/**
+ * Páginas ocultas: solo se llega a ellas con el enlace directo. No salen en el menú, el pie,
+ * el sitemap ni llms.txt, y llevan `noindex`. Por eso no están en `routes`.
+ * - surf: galería de surf para enviar a campamentos y escuelas de surf.
+ */
+export const hiddenRoutes = {
+  surf: { es: '/surf', en: '/en/surf' },
+} satisfies Record<string, Record<Lang, string>>;
+export type HiddenRouteKey = keyof typeof hiddenRoutes;
+
+/** ¿Es esta ruta la página oculta `key` en cualquier idioma? */
+export function isHiddenRoute(pathname: string, key: HiddenRouteKey): boolean {
+  const current = normalizePath(pathname);
+  return langs.some((lang) => hiddenRoutes[key][lang] === current);
+}
+
 /** Idioma a partir de `Astro.currentLocale` (lo calcula Astro según la URL). */
 export function toLang(locale: string | undefined): Lang {
   return locale === 'en' ? 'en' : 'es';
@@ -59,6 +75,9 @@ export function translatePath(pathname: string, to: Lang): string | undefined {
   const from = langFromPath(current);
   for (const key of Object.keys(routes) as RouteKey[]) {
     if (routes[key][from] === current) return routes[key][to];
+  }
+  for (const key of Object.keys(hiddenRoutes) as HiddenRouteKey[]) {
+    if (hiddenRoutes[key][from] === current) return hiddenRoutes[key][to];
   }
   const project = current.match(new RegExp(`^${routes.work[from]}/([^/]+)$`));
   if (project) return projectPath(project[1], to);

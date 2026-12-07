@@ -3,7 +3,7 @@ import { Menu, X } from '@lucide/astro';
 import LogoMark from '@/components/brand/LogoMark.astro';
 import LanguageSwitch from './LanguageSwitch.astro';
 import { author } from '@/lib/data';
-import { isProjectPath, isRoute, normalizePath, path, toLang } from '@/i18n/routes';
+import { isHiddenRoute, isProjectPath, isRoute, normalizePath, path, toLang } from '@/i18n/routes';
 import { useTranslations } from '@/i18n/ui';
 import { cn } from '@/lib/utils';
 
@@ -22,7 +22,7 @@ const navLinks = [
 // Sin la barra final, para comparar rutas igual que en cualquier alojamiento.
 const pathname = normalizePath(Astro.url.pathname);
 /** Las páginas que empiezan con un vídeo o imagen a pantalla completa llevan la cabecera transparente. */
-const fullBleedHero = isRoute(pathname, 'home') || isProjectPath(pathname);
+const fullBleedHero = isRoute(pathname, 'home') || isProjectPath(pathname) || isHiddenRoute(pathname, 'surf');
 const onContact = isRoute(pathname, 'contact');
 ---
 

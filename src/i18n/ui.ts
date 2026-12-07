@@ -201,7 +201,7 @@ const es = {
       ],
       [
         '¿Trabajas con dron?',
-        'Sí, y cuento con las licencias necesarias. Solo puedo volar si la normativa aérea del lugar y de la fecha lo permite.',
+        'Sí, y cuento con las licencias necesarias, siempre que la normativa de seguridad aérea lo permita en el lugar y la fecha del trabajo.',
       ],
       [
         '¿Qué incluye el servicio de edición y puedo enviarte material mío?',
@@ -494,7 +494,7 @@ const en: UI = {
       ],
       [
         'Do you work with a drone?',
-        'Yes, and I hold the necessary licences. I can only fly if the aviation rules for the place and date allow it.',
+        'Yes, and I hold the necessary licences, always provided that aviation safety regulations allow it at the location and on the date of the job.',
       ],
       [
         'What does editing include, and can I send you my own footage?',
