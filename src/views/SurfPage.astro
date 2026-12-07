@@ -32,7 +32,7 @@ const strip = surfPhotos.filter((_, i) => i % 2 === 0);
 
 <BaseLayout title={t.title} description={t.description} image="/media/surf/og-surf.jpg" imageAlt={t.ogAlt} noindex>
   {/* ── Portada: fotos que se funden con un zoom lento ─────────────────────── */}
-  <section class="surf-hero relative w-full overflow-hidden bg-canopy pt-16 md:h-svh md:min-h-[36rem] md:pt-0" data-surf-hero>
+  <section class="surf-hero relative w-full overflow-hidden bg-canopy pt-16 md:flex md:min-h-svh md:flex-col md:justify-end md:pt-28" data-surf-hero>
     {
       [
         { photos: surfHeroWide, group: 'wide', cls: 'hidden md:block absolute inset-0', sizes: '100vw' },
@@ -67,7 +67,7 @@ const strip = surfPhotos.filter((_, i) => i % 2 === 0);
     {/* Indicadores: qué playa se ve y cuánto falta para la siguiente foto */}
     {
       [
-        { photos: surfHeroWide, group: 'wide', cls: 'hidden md:flex absolute inset-x-0 bottom-0 pb-8 px-10' },
+        { photos: surfHeroWide, group: 'wide', cls: 'relative hidden md:order-last md:flex px-10 pb-8' },
         { photos: surfHeroTall, group: 'tall', cls: 'relative flex md:hidden px-5 pt-5' },
       ].map(({ photos, group, cls }) => (
         <div class={`items-center gap-4 ${cls}`} data-dots={group}>
@@ -91,16 +91,16 @@ const strip = surfPhotos.filter((_, i) => i % 2 === 0);
       ))
     }
 
-    <div class="relative px-5 pb-16 pt-8 md:absolute md:inset-x-0 md:bottom-0 md:px-10 md:pb-28 md:pt-0">
+    <div class="relative px-5 pb-16 pt-8 md:px-10 md:pb-10 md:pt-0">
       <p class="surf-fade text-sm font-medium text-gold" style="--d:150ms">{t.hero.eyebrow}</p>
       <SplitHeading
         as="h1"
         immediate
         lines={t.hero.heading}
-        class="mt-3 max-w-5xl text-[13vw] font-bold leading-[0.88] text-linen sm:text-7xl lg:text-[7.5rem]"
+        class="mt-3 max-w-5xl text-[13vw] font-bold leading-[0.88] text-linen sm:text-6xl md:text-[clamp(3.25rem,min(7vw,10svh),7rem)]"
       />
-      <p class="surf-fade mt-6 max-w-xl text-base leading-relaxed text-linen/85 sm:text-lg" style="--d:450ms">{t.hero.lead}</p>
-      <div class="surf-fade mt-8 flex flex-wrap gap-3" style="--d:600ms">
+      <p class="surf-fade mt-5 max-w-xl text-base leading-relaxed text-linen/85 lg:text-lg" style="--d:450ms">{t.hero.lead}</p>
+      <div class="surf-fade mt-7 flex flex-wrap gap-3" style="--d:600ms">
         <a
           href="#galeria"
           class="inline-flex items-center gap-2 bg-gold px-6 py-3 font-headline text-lg uppercase tracking-wide text-canopy transition-colors hover:bg-linen"
