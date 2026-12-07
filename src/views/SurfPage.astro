@@ -7,7 +7,8 @@ import { contactEmail } from '@/lib/data';
 import {
   beaches,
   surfCopy,
-  surfHero,
+  surfHeroTall,
+  surfHeroWide,
   surfOfferPhotos,
   surfOriginal,
   surfPhotos,
@@ -31,32 +32,66 @@ const strip = surfPhotos.filter((_, i) => i % 2 === 0);
 
 <BaseLayout title={t.title} description={t.description} image="/media/surf/og-surf.jpg" imageAlt={t.ogAlt} noindex>
   {/* ── Portada: fotos que se funden con un zoom lento ─────────────────────── */}
-  <section class="surf-hero relative h-svh min-h-[34rem] w-full overflow-hidden bg-canopy" data-surf-hero>
+  <section class="surf-hero relative w-full overflow-hidden bg-canopy pt-16 md:h-svh md:min-h-[36rem] md:pt-0" data-surf-hero>
     {
-      surfHero.map(({ wide, tall }, i) => (
-        <div class:list={['surf-slide absolute inset-0', i === 0 && 'is-active']} data-slide data-beach={beaches[wide.beach].name} data-beach-tall={beaches[tall.beach].name}>
-          <picture>
-            <source media="(orientation: portrait) and (max-width: 767px)" srcset={surfSrcset(tall)} sizes="100vw" />
-            <img
-              src={surfOriginal(wide)}
-              srcset={surfSrcset(wide)}
-              sizes="100vw"
-              alt=""
-              width={wide.width}
-              height={wide.height}
-              loading={i === 0 ? 'eager' : 'lazy'}
-              fetchpriority={i === 0 ? 'high' : 'low'}
-              decoding="async"
-              class="h-full w-full object-cover"
-            />
-          </picture>
+      [
+        { photos: surfHeroWide, group: 'wide', cls: 'hidden md:block absolute inset-0', sizes: '100vw' },
+        { photos: surfHeroTall, group: 'tall', cls: 'relative md:hidden aspect-[1707/2560] max-h-[82svh] w-full', sizes: '100vw' },
+      ].map(({ photos, group, cls, sizes }) => (
+        // Todas en lazy: el grupo que no toca en esta pantalla está oculto y así no se descarga.
+        <div class={`surf-stage overflow-hidden ${cls}`} data-slides={group}>
+          {photos.map((photo, i) => (
+            <div class:list={['surf-slide absolute inset-0', i === 0 && 'is-active']} data-slide data-beach={beaches[photo.beach].name}>
+              {/* Relleno: la misma foto desenfocada, solo para el hueco que deja la foto entera */}
+              <img src={surfThumb(photo)} alt="" loading="lazy" decoding="async" class="surf-slide-fill absolute inset-0 h-full w-full object-cover" />
+              <img
+                src={surfOriginal(photo)}
+                srcset={surfSrcset(photo)}
+                sizes={sizes}
+                alt={t.gallery.alt(beaches[photo.beach].name)}
+                width={photo.width}
+                height={photo.height}
+                loading="lazy"
+                fetchpriority={i === 0 ? 'high' : 'low'}
+                decoding="async"
+                class="absolute inset-0 h-full w-full object-contain"
+              />
+            </div>
+          ))}
         </div>
       ))
     }
-    <div class="absolute inset-0 bg-linear-to-b from-canopy/60 via-canopy/10 to-canopy"></div>
-    <div class="absolute inset-0 bg-linear-to-r from-canopy/50 to-transparent"></div>
+    <div class="pointer-events-none absolute inset-0 hidden bg-linear-to-b from-canopy/50 via-transparent to-canopy/90 md:block"></div>
+    <div class="pointer-events-none absolute inset-0 hidden bg-linear-to-r from-canopy/60 via-canopy/10 to-transparent md:block"></div>
 
-    <div class="absolute inset-x-0 bottom-0 px-5 pb-24 sm:px-10 sm:pb-28">
+    {/* Indicadores: qué playa se ve y cuánto falta para la siguiente foto */}
+    {
+      [
+        { photos: surfHeroWide, group: 'wide', cls: 'hidden md:flex absolute inset-x-0 bottom-0 pb-8 px-10' },
+        { photos: surfHeroTall, group: 'tall', cls: 'relative flex md:hidden px-5 pt-5' },
+      ].map(({ photos, group, cls }) => (
+        <div class={`items-center gap-4 ${cls}`} data-dots={group}>
+          <p class="w-24 font-headline text-sm uppercase tracking-[0.2em] text-linen/70" aria-live="polite" data-slide-name>
+            {beaches[photos[0].beach].name}
+          </p>
+          <div class="flex flex-1 gap-2 sm:max-w-xs">
+            {photos.map((_, i) => (
+              <button
+                type="button"
+                class:list={['surf-dot relative h-6 flex-1', i === 0 && 'is-active']}
+                data-dot={i}
+                aria-label={t.hero.slideLabel(i + 1, photos.length)}
+              >
+                <span class="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-linen/25"></span>
+                <span class="surf-dot-fill absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-gold"></span>
+              </button>
+            ))}
+          </div>
+        </div>
+      ))
+    }
+
+    <div class="relative px-5 pb-16 pt-8 md:absolute md:inset-x-0 md:bottom-0 md:px-10 md:pb-28 md:pt-0">
       <p class="surf-fade text-sm font-medium text-gold" style="--d:150ms">{t.hero.eyebrow}</p>
       <SplitHeading
         as="h1"
@@ -78,28 +113,6 @@ const strip = surfPhotos.filter((_, i) => i % 2 === 0);
         >
           {t.hero.contact} <ArrowRight class="h-4 w-4" />
         </a>
-      </div>
-    </div>
-
-    {/* Indicadores: qué playa se ve y cuánto falta para la siguiente foto */}
-    <div class="absolute inset-x-0 bottom-0 flex items-center gap-4 px-5 pb-8 sm:px-10">
-      <p class="w-24 font-headline text-sm uppercase tracking-[0.2em] text-linen/70" aria-live="polite" data-slide-name>
-        {beaches[surfHero[0].wide.beach].name}
-      </p>
-      <div class="flex flex-1 gap-2 sm:max-w-xs">
-        {
-          surfHero.map((_, i) => (
-            <button
-              type="button"
-              class:list={['surf-dot relative h-6 flex-1', i === 0 && 'is-active']}
-              data-dot={i}
-              aria-label={t.hero.slideLabel(i + 1, surfHero.length)}
-            >
-              <span class="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-linen/25"></span>
-              <span class="surf-dot-fill absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-gold"></span>
-            </button>
-          ))
-        }
       </div>
     </div>
   </section>
@@ -153,7 +166,7 @@ const strip = surfPhotos.filter((_, i) => i % 2 === 0);
           >
             <button
               type="button"
-              class="group relative block h-full w-full overflow-hidden bg-black/30"
+              class="group relative block h-full w-full overflow-hidden"
               data-open={i}
               data-full={surfOriginal(photo)}
               data-srcset={surfSrcset(photo)}
@@ -170,7 +183,7 @@ const strip = surfPhotos.filter((_, i) => i % 2 === 0);
                 height={photo.height}
                 loading={i < 3 ? 'eager' : 'lazy'}
                 decoding="async"
-                class="surf-tile-img absolute inset-0 h-full w-full object-cover"
+                class="surf-tile-img absolute inset-0 h-full w-full object-contain"
               />
               <span class="surf-tile-caption pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between bg-linear-to-t from-canopy/80 to-transparent p-4 pt-12">
                 <span class="font-headline text-lg uppercase tracking-wide text-linen">{beaches[photo.beach].name}</span>
@@ -195,7 +208,7 @@ const strip = surfPhotos.filter((_, i) => i % 2 === 0);
             height={photo.height}
             loading="lazy"
             decoding="async"
-            class="h-28 w-auto object-cover sm:h-40"
+            class="h-28 w-auto object-contain sm:h-40"
             style={`aspect-ratio:${photo.width}/${photo.height}`}
           />
         ))
@@ -209,28 +222,27 @@ const strip = surfPhotos.filter((_, i) => i % 2 === 0);
       <p class="text-sm font-medium text-gold">{t.offer.eyebrow}</p>
       <SplitHeading lines={t.offer.heading} class="mt-3 max-w-5xl text-5xl font-bold leading-[0.9] text-linen sm:text-7xl" />
     </div>
-    <ul class="mt-12 grid gap-2.5 sm:mt-16 sm:grid-cols-2">
+    <ul class="mt-12 grid items-start gap-x-2.5 gap-y-10 sm:mt-16 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-14">
       {
         t.offer.items.map((item, i) => {
           const photo = surfOfferPhotos[i];
           return (
-            <li class="surf-card group relative aspect-4/5 overflow-hidden bg-black/30 sm:aspect-4/3" data-reveal style={`--reveal-delay:${(i % 2) * 120}ms`}>
+            <li class="surf-card" data-reveal style={`--reveal-delay:${(i % 2) * 120}ms`}>
               <img
                 src={surfThumb(photo)}
                 srcset={surfSrcset(photo)}
                 sizes="(max-width: 640px) 100vw, 50vw"
-                alt=""
+                alt={t.gallery.alt(beaches[photo.beach].name)}
                 width={photo.width}
                 height={photo.height}
                 loading="lazy"
                 decoding="async"
-                class="surf-card-img absolute inset-0 h-full w-full object-cover"
+                class="block h-auto w-full"
               />
-              <div class="absolute inset-0 bg-linear-to-t from-canopy/95 via-canopy/15 to-canopy/0"></div>
-              <div class="absolute inset-x-0 bottom-0 p-6 sm:p-8">
+              <div class="px-2.5 pt-5 pb-4 sm:px-0 sm:pt-6">
                 <span class="font-headline text-xl text-gold">{String(i + 1).padStart(2, '0')}</span>
                 <h3 class="mt-2 font-headline text-3xl font-bold uppercase leading-none text-linen sm:text-4xl">{item.title}</h3>
-                <p class="mt-3 max-w-md text-sm leading-relaxed text-linen/80 sm:text-base">{item.text}</p>
+                <p class="mt-3 max-w-md text-sm leading-relaxed text-linen/75 sm:text-base">{item.text}</p>
               </div>
             </li>
           );
@@ -259,14 +271,6 @@ const strip = surfPhotos.filter((_, i) => i % 2 === 0);
 
   {/* ── Llamada final ───────────────────────────────────────────────────── */}
   <section class="relative overflow-hidden border-t border-linen/10 px-5 py-28 text-center sm:px-10 sm:py-40">
-    <img
-      src={surfThumb(surfPhotos[4])}
-      alt=""
-      loading="lazy"
-      decoding="async"
-      class="absolute inset-0 h-full w-full object-cover opacity-20"
-      data-parallax="6"
-    />
     <div class="relative">
       <p class="text-sm font-medium text-gold">{t.cta.eyebrow}</p>
       <SplitHeading lines={t.cta.heading} class="mx-auto mt-3 max-w-4xl text-5xl font-bold leading-[0.9] text-linen sm:text-7xl lg:text-8xl" />
@@ -330,13 +334,11 @@ const strip = surfPhotos.filter((_, i) => i % 2 === 0);
   .surf-slide.is-active {
     opacity: 1;
   }
-  @keyframes surf-kenburns {
-    from {
-      transform: scale(1.12) translate3d(1.5%, 1%, 0);
-    }
-    to {
-      transform: scale(1) translate3d(0, 0, 0);
-    }
+  /* Relleno desenfocado detrás de la foto entera (estático: no se anima). */
+  .surf-slide-fill {
+    filter: blur(36px) saturate(1.1);
+    transform: scale(1.25);
+    opacity: 0.55;
   }
   @keyframes surf-fill {
     from {
@@ -360,15 +362,10 @@ const strip = surfPhotos.filter((_, i) => i % 2 === 0);
     transform: scaleX(1);
   }
   @media (prefers-reduced-motion: no-preference) {
-    .surf-slide.is-active img,
-    .surf-slide.is-leaving img {
-      animation: surf-kenburns 9s cubic-bezier(0.25, 0.1, 0.25, 1) both;
-    }
     .surf-dot.is-active .surf-dot-fill {
       animation: surf-fill var(--surf-interval, 6s) linear both;
     }
-    .surf-hero[data-paused] .surf-dot.is-active .surf-dot-fill,
-    .surf-hero[data-paused] .surf-slide img {
+    [data-paused] .surf-dot.is-active .surf-dot-fill {
       animation-play-state: paused;
     }
     .surf-fade {
@@ -448,10 +445,6 @@ const strip = surfPhotos.filter((_, i) => i % 2 === 0);
     flex: none;
     aspect-ratio: auto;
   }
-  .surf-tile-img,
-  .surf-card-img {
-    transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
-  }
   .surf-tile-caption {
     opacity: 0;
     transform: translateY(0.75rem);
@@ -460,10 +453,6 @@ const strip = surfPhotos.filter((_, i) => i % 2 === 0);
       transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
   }
   @media (hover: hover) {
-    .surf-tile button:hover .surf-tile-img,
-    .surf-card:hover .surf-card-img {
-      transform: scale(1.06);
-    }
     .surf-tile button:hover .surf-tile-caption,
     .surf-tile button:focus-visible .surf-tile-caption {
       opacity: 1;

@@ -58,20 +58,25 @@ export const surfSrcset = (photo: SurfPhoto) => `${surfThumb(photo)} 1024w, ${su
 
 const byFile = (file: string) => surfPhotos.find((p) => p.file.endsWith(file))!;
 
-/** Portada: en horizontal en pantallas anchas y una foto vertical (o que recorta bien) en el móvil. */
-export const surfHero = [
-  { wide: byFile('PBG01744-2.avif'), tall: byFile('La-Lanzada-10-2.avif') },
-  { wide: byFile('PBG07002_2048px.avif'), tall: byFile('PBG07245_2048px.avif') },
-  { wide: byFile('La-Lanzada-14-2.avif'), tall: byFile('La-Lanzada-3-2.avif') },
-  { wide: byFile('PBG01768.avif'), tall: byFile('PBG07176_2048px.avif') },
+/**
+ * Portada. Las fotos se ven siempre enteras (sin recortes): en pantallas anchas, horizontales de formato
+ * parecido al de la pantalla; en el móvil, las verticales. El hueco que pueda sobrar se rellena con
+ * la misma foto desenfocada.
+ */
+export const surfHeroWide = [
+  byFile('PBG01744-2.avif'),
+  byFile('PBG07176_2048px.avif'),
+  byFile('La-Lanzada-14-2.avif'),
+  byFile('PBG01768.avif'),
 ];
+export const surfHeroTall = [byFile('La-Lanzada-10-2.avif'), byFile('La-Lanzada-3-2.avif')];
 
 /** Fotos de las tarjetas de «Qué hago en tu campamento», en el mismo orden que `offer.items`. */
 export const surfOfferPhotos = [
   byFile('PBG07176_2048px.avif'),
   byFile('La-Lanzada-11-2.avif'),
-  byFile('PBG06887_2048px.avif'),
-  byFile('La-Lanzada-3-2.avif'),
+  byFile('PBG01744-2.avif'),
+  byFile('PBG07245_2048px.avif'),
 ];
 
 const es = {
@@ -92,7 +97,7 @@ const es = {
     facts: [
       { title: 'Toda Galicia', text: 'Voy a tu playa. El desplazamiento va incluido en el presupuesto.' },
       { title: 'Foto y vídeo', text: 'Una sola persona para las fotos de las sesiones y el vídeo del campamento.' },
-      { title: 'Dron con licencia', text: 'Tomas aéreas de la playa y del grupo, siempre que el espacio aéreo lo permita.' },
+      { title: 'Entrega editada', text: 'Fotos y vídeos ya editados, listos para compartir con los alumnos y publicar.' },
     ],
   },
   gallery: {
@@ -124,8 +129,8 @@ const es = {
         text: 'Piezas verticales listas para Instagram y TikTok, para que tus redes se muevan durante toda la temporada.',
       },
       {
-        title: 'Ambiente y tomas aéreas',
-        text: 'El campamento fuera del agua: clases en la arena, monitores, el grupo y la playa vista desde el dron.',
+        title: 'Ambiente del campamento',
+        text: 'El campamento fuera del agua: clases en la arena, monitores, el grupo y los momentos entre sesiones.',
       },
     ],
   },
@@ -146,7 +151,7 @@ const es = {
     copied: 'Email copiado',
     portfolio: 'Ver todo mi portfolio',
     subject: 'Campamento de surf: foto y vídeo',
-    body: 'Hola Pablo,\n\nTe escribo desde (nombre del campamento o escuela).\n\nPlaya:\nFechas y turnos:\nQué necesitamos (fotos, vídeo, redes, dron):\n\nGracias.',
+    body: 'Hola Pablo,\n\nTe escribo desde (nombre del campamento o escuela).\n\nPlaya:\nFechas y turnos:\nQué necesitamos (fotos, vídeo, redes):\n\nGracias.',
   },
 };
 
@@ -168,7 +173,7 @@ const en: typeof es = {
     facts: [
       { title: 'All of Galicia', text: 'I come to your beach. Travel is included in the quote.' },
       { title: 'Photo and video', text: 'One person for the session photos and the camp video.' },
-      { title: 'Licensed drone', text: 'Aerial shots of the beach and the group, whenever the airspace allows it.' },
+      { title: 'Edited delivery', text: 'Photos and videos already edited, ready to share with students and post.' },
     ],
   },
   gallery: {
@@ -200,8 +205,8 @@ const en: typeof es = {
         text: 'Vertical pieces ready for Instagram and TikTok, so your socials keep moving all season long.',
       },
       {
-        title: 'Camp life and aerials',
-        text: 'The camp out of the water: lessons on the sand, coaches, the group and the beach from the drone.',
+        title: 'Camp life',
+        text: 'The camp out of the water: lessons on the sand, coaches, the group and the moments between sessions.',
       },
     ],
   },
@@ -222,7 +227,7 @@ const en: typeof es = {
     copied: 'Email copied',
     portfolio: 'See my full portfolio',
     subject: 'Surf camp: photo and video',
-    body: 'Hi Pablo,\n\nI’m writing from (camp or school name).\n\nBeach:\nDates and sessions:\nWhat we need (photos, video, socials, drone):\n\nThanks.',
+    body: 'Hi Pablo,\n\nI’m writing from (camp or school name).\n\nBeach:\nDates and sessions:\nWhat we need (photos, video, socials):\n\nThanks.',
   },
 };
 

@@ -5,65 +5,65 @@
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const INTERVAL = 6000;
 
+/** Portada: un grupo de fotos para pantallas anchas y otro para el móvil; solo avanza el que se ve. */
 function hero() {
   const root = document.querySelector<HTMLElement>('[data-surf-hero]');
   if (!root) return;
-  const slides = [...root.querySelectorAll<HTMLElement>('[data-slide]')];
-  const dots = [...root.querySelectorAll<HTMLButtonElement>('[data-dot]')];
-  const name = root.querySelector<HTMLElement>('[data-slide-name]');
-  let current = 0;
-  let timer: number | undefined;
-  // En el móvil en vertical se ven otras fotos (ver surfHero), y con ellas otra playa.
-  const tall = window.matchMedia('(orientation: portrait) and (max-width: 767px)');
-  const beachOf = (slide: HTMLElement) => (tall.matches ? slide.dataset.beachTall : slide.dataset.beach) ?? '';
-  const updateName = () => name && (name.textContent = beachOf(slides[current]));
-  updateName();
-  tall.addEventListener('change', updateName);
   root.style.setProperty('--surf-interval', `${INTERVAL}ms`);
+  root.querySelectorAll<HTMLElement>('[data-slides]').forEach((stage) => {
+    const group = stage.dataset.slides!;
+    const bar = root.querySelector<HTMLElement>(`[data-dots="${group}"]`);
+    if (!bar) return;
+    const slides = [...stage.querySelectorAll<HTMLElement>('[data-slide]')];
+    const dots = [...bar.querySelectorAll<HTMLButtonElement>('[data-dot]')];
+    const name = bar.querySelector<HTMLElement>('[data-slide-name]');
+    let current = 0;
+    let timer: number | undefined;
 
-  const show = (next: number) => {
-    if (next === current) return;
-    const prev = slides[current];
-    prev.classList.remove('is-active');
-    prev.classList.add('is-leaving');
-    window.setTimeout(() => prev.classList.remove('is-leaving'), 1500);
-    current = next;
-    slides[current].classList.add('is-active');
-    dots.forEach((d, i) => {
-      d.classList.toggle('is-active', i === current);
-      d.classList.toggle('is-done', i < current);
-    });
-    updateName();
-  };
+    const show = (next: number) => {
+      if (next === current) return;
+      slides[current].classList.remove('is-active');
+      current = next;
+      slides[current].classList.add('is-active');
+      dots.forEach((d, i) => {
+        d.classList.toggle('is-active', i === current);
+        d.classList.toggle('is-done', i < current);
+      });
+      if (name) name.textContent = slides[current].dataset.beach ?? '';
+    };
 
-  const schedule = () => {
-    window.clearTimeout(timer);
-    if (reduced || root.hasAttribute('data-paused')) return;
-    timer = window.setTimeout(() => {
-      show((current + 1) % slides.length);
+    const schedule = () => {
+      window.clearTimeout(timer);
+      if (reduced || bar.hasAttribute('data-paused')) return;
+      timer = window.setTimeout(() => {
+        show((current + 1) % slides.length);
+        schedule();
+      }, INTERVAL);
+    };
+
+    dots.forEach((dot, i) =>
+      dot.addEventListener('click', () => {
+        show(i);
+        // Reinicia la barra de progreso aunque se pulse la misma.
+        dot.classList.remove('is-active');
+        void dot.offsetWidth;
+        dot.classList.add('is-active');
+        schedule();
+      }),
+    );
+
+    // Sin la portada a la vista (o con este grupo oculto, o la pestaña en segundo plano), no se pasa de foto.
+    let visible = false;
+    const setPaused = () => {
+      bar.toggleAttribute('data-paused', !visible || document.hidden);
       schedule();
-    }, INTERVAL);
-  };
-
-  dots.forEach((dot, i) =>
-    dot.addEventListener('click', () => {
-      show(i);
-      // Reinicia la barra de progreso aunque se pulse la misma.
-      dot.classList.remove('is-active');
-      void dot.offsetWidth;
-      dot.classList.add('is-active');
-      schedule();
-    }),
-  );
-
-  // Sin portada a la vista o con la pestaña oculta, no se pasa de foto.
-  const setPaused = (paused: boolean) => {
-    root.toggleAttribute('data-paused', paused);
-    schedule();
-  };
-  new IntersectionObserver(([entry]) => setPaused(!entry.isIntersecting)).observe(root);
-  document.addEventListener('visibilitychange', () => setPaused(document.hidden));
-  schedule();
+    };
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      setPaused();
+    }).observe(stage);
+    document.addEventListener('visibilitychange', setPaused);
+  });
 }
 
 function gallery() {
