@@ -1,0 +1,560 @@
+---
+import { ArrowDown, ArrowLeft, ArrowRight, Copy, Mail, X } from '@lucide/astro';
+import SplitHeading from '@/components/motion/SplitHeading.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { path, toLang } from '@/i18n/routes';
+import { contactEmail } from '@/lib/data';
+import {
+  beaches,
+  surfCopy,
+  surfHero,
+  surfOfferPhotos,
+  surfOriginal,
+  surfPhotos,
+  surfSrcset,
+  surfThumb,
+  type Beach,
+} from '@/lib/surf';
+
+/**
+ * Página oculta para campamentos y escuelas de surf (/surf y /en/surf).
+ * Solo se llega con el enlace: no sale en el menú, el pie, el sitemap ni llms.txt, y lleva `noindex`.
+ */
+const lang = toLang(Astro.currentLocale);
+const t = surfCopy[lang];
+const mailto = `mailto:${contactEmail}?subject=${encodeURIComponent(t.cta.subject)}&body=${encodeURIComponent(t.cta.body)}`;
+const beachKeys = Object.keys(beaches) as Beach[];
+const counts = Object.fromEntries(beachKeys.map((b) => [b, surfPhotos.filter((p) => p.beach === b).length]));
+// Tira de fotos en movimiento: la lista dos veces para que el bucle no tenga cortes.
+const strip = surfPhotos.filter((_, i) => i % 2 === 0);
+---
+
+<BaseLayout title={t.title} description={t.description} image="/media/surf/og-surf.jpg" imageAlt={t.ogAlt} noindex>
+  {/* ── Portada: fotos que se funden con un zoom lento ─────────────────────── */}
+  <section class="surf-hero relative h-svh min-h-[34rem] w-full overflow-hidden bg-canopy" data-surf-hero>
+    {
+      surfHero.map(({ wide, tall }, i) => (
+        <div class:list={['surf-slide absolute inset-0', i === 0 && 'is-active']} data-slide data-beach={beaches[wide.beach].name} data-beach-tall={beaches[tall.beach].name}>
+          <picture>
+            <source media="(orientation: portrait) and (max-width: 767px)" srcset={surfSrcset(tall)} sizes="100vw" />
+            <img
+              src={surfOriginal(wide)}
+              srcset={surfSrcset(wide)}
+              sizes="100vw"
+              alt=""
+              width={wide.width}
+              height={wide.height}
+              loading={i === 0 ? 'eager' : 'lazy'}
+              fetchpriority={i === 0 ? 'high' : 'low'}
+              decoding="async"
+              class="h-full w-full object-cover"
+            />
+          </picture>
+        </div>
+      ))
+    }
+    <div class="absolute inset-0 bg-linear-to-b from-canopy/60 via-canopy/10 to-canopy"></div>
+    <div class="absolute inset-0 bg-linear-to-r from-canopy/50 to-transparent"></div>
+
+    <div class="absolute inset-x-0 bottom-0 px-5 pb-24 sm:px-10 sm:pb-28">
+      <p class="surf-fade text-sm font-medium text-gold" style="--d:150ms">{t.hero.eyebrow}</p>
+      <SplitHeading
+        as="h1"
+        immediate
+        lines={t.hero.heading}
+        class="mt-3 max-w-5xl text-[13vw] font-bold leading-[0.88] text-linen sm:text-7xl lg:text-[7.5rem]"
+      />
+      <p class="surf-fade mt-6 max-w-xl text-base leading-relaxed text-linen/85 sm:text-lg" style="--d:450ms">{t.hero.lead}</p>
+      <div class="surf-fade mt-8 flex flex-wrap gap-3" style="--d:600ms">
+        <a
+          href="#galeria"
+          class="inline-flex items-center gap-2 bg-gold px-6 py-3 font-headline text-lg uppercase tracking-wide text-canopy transition-colors hover:bg-linen"
+        >
+          {t.hero.gallery} <ArrowDown class="h-4 w-4" />
+        </a>
+        <a
+          href={mailto}
+          class="inline-flex items-center gap-2 border border-linen/40 px-6 py-3 font-headline text-lg uppercase tracking-wide text-linen backdrop-blur-sm transition-colors hover:border-gold hover:text-gold"
+        >
+          {t.hero.contact} <ArrowRight class="h-4 w-4" />
+        </a>
+      </div>
+    </div>
+
+    {/* Indicadores: qué playa se ve y cuánto falta para la siguiente foto */}
+    <div class="absolute inset-x-0 bottom-0 flex items-center gap-4 px-5 pb-8 sm:px-10">
+      <p class="w-24 font-headline text-sm uppercase tracking-[0.2em] text-linen/70" aria-live="polite" data-slide-name>
+        {beaches[surfHero[0].wide.beach].name}
+      </p>
+      <div class="flex flex-1 gap-2 sm:max-w-xs">
+        {
+          surfHero.map((_, i) => (
+            <button
+              type="button"
+              class:list={['surf-dot relative h-6 flex-1', i === 0 && 'is-active']}
+              data-dot={i}
+              aria-label={t.hero.slideLabel(i + 1, surfHero.length)}
+            >
+              <span class="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-linen/25"></span>
+              <span class="surf-dot-fill absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-gold"></span>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  {/* ── Frase y datos clave ─────────────────────────────────────────────── */}
+  <section class="px-5 py-24 sm:px-10 sm:py-36">
+    <SplitHeading lines={t.intro.heading} class="max-w-6xl text-5xl font-bold leading-[0.9] text-linen sm:text-7xl lg:text-8xl" />
+    <ul class="mt-16 grid gap-px bg-linen/10 sm:mt-24 sm:grid-cols-3">
+      {
+        t.intro.facts.map((fact, i) => (
+          <li class="bg-canopy p-6 sm:p-8" data-reveal style={`--reveal-delay:${i * 120}ms`}>
+            <span class="font-headline text-xl text-gold">{String(i + 1).padStart(2, '0')}</span>
+            <h2 class="mt-3 font-headline text-3xl font-bold uppercase leading-none text-linen">{fact.title}</h2>
+            <p class="mt-3 text-sm leading-relaxed text-linen/70">{fact.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  {/* ── Galería ─────────────────────────────────────────────────────────── */}
+  <section id="galeria" class="scroll-mt-20 px-2.5 pb-24 sm:px-10 sm:pb-36" data-surf-gallery>
+    <div class="mb-10 flex flex-col gap-6 px-2.5 sm:px-0 lg:flex-row lg:items-end lg:justify-between">
+      <div>
+        <p class="text-sm font-medium text-gold">{t.gallery.eyebrow}</p>
+        <SplitHeading lines={t.gallery.heading} class="mt-3 text-6xl font-bold leading-[0.9] text-linen sm:text-8xl" />
+      </div>
+      <div class="flex flex-wrap gap-2" role="group" aria-label={t.gallery.filterLabel}>
+        <button type="button" class="surf-chip" data-filter="all" aria-pressed="true">
+          {t.gallery.all} <sup>{surfPhotos.length}</sup>
+        </button>
+        {
+          beachKeys.map((b) => (
+            <button type="button" class="surf-chip" data-filter={b} aria-pressed="false">
+              {beaches[b].name} <sup>{counts[b]}</sup>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <ul class="surf-grid">
+      {
+        surfPhotos.map((photo, i) => (
+          <li
+            class="surf-tile"
+            data-tile
+            data-beach={photo.beach}
+            data-ratio={(photo.width / photo.height).toFixed(4)}
+            style={`--w:${photo.width};--h:${photo.height}`}
+          >
+            <button
+              type="button"
+              class="group relative block h-full w-full overflow-hidden bg-black/30"
+              data-open={i}
+              data-full={surfOriginal(photo)}
+              data-srcset={surfSrcset(photo)}
+              data-thumb={surfThumb(photo)}
+              data-name={beaches[photo.beach].name}
+              aria-label={t.gallery.open(i + 1, beaches[photo.beach].name)}
+            >
+              <img
+                src={surfThumb(photo)}
+                srcset={surfSrcset(photo)}
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 60vw, 40vw"
+                alt={t.gallery.alt(beaches[photo.beach].name)}
+                width={photo.width}
+                height={photo.height}
+                loading={i < 3 ? 'eager' : 'lazy'}
+                decoding="async"
+                class="surf-tile-img absolute inset-0 h-full w-full object-cover"
+              />
+              <span class="surf-tile-caption pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between bg-linear-to-t from-canopy/80 to-transparent p-4 pt-12">
+                <span class="font-headline text-lg uppercase tracking-wide text-linen">{beaches[photo.beach].name}</span>
+                <span class="font-headline text-sm text-gold">{String(i + 1).padStart(2, '0')}</span>
+              </span>
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  {/* ── Tira de fotos en movimiento ─────────────────────────────────────── */}
+  <div class="surf-strip overflow-hidden border-y border-linen/10 py-2.5" aria-hidden="true">
+    <div class="surf-strip-track flex w-max gap-2.5">
+      {
+        [...strip, ...strip].map((photo) => (
+          <img
+            src={surfThumb(photo)}
+            alt=""
+            width={photo.width}
+            height={photo.height}
+            loading="lazy"
+            decoding="async"
+            class="h-28 w-auto object-cover sm:h-40"
+            style={`aspect-ratio:${photo.width}/${photo.height}`}
+          />
+        ))
+      }
+    </div>
+  </div>
+
+  {/* ── Qué hago en tu campamento ───────────────────────────────────────── */}
+  <section class="px-2.5 py-24 sm:px-10 sm:py-36">
+    <div class="px-2.5 sm:px-0">
+      <p class="text-sm font-medium text-gold">{t.offer.eyebrow}</p>
+      <SplitHeading lines={t.offer.heading} class="mt-3 max-w-5xl text-5xl font-bold leading-[0.9] text-linen sm:text-7xl" />
+    </div>
+    <ul class="mt-12 grid gap-2.5 sm:mt-16 sm:grid-cols-2">
+      {
+        t.offer.items.map((item, i) => {
+          const photo = surfOfferPhotos[i];
+          return (
+            <li class="surf-card group relative aspect-4/5 overflow-hidden bg-black/30 sm:aspect-4/3" data-reveal style={`--reveal-delay:${(i % 2) * 120}ms`}>
+              <img
+                src={surfThumb(photo)}
+                srcset={surfSrcset(photo)}
+                sizes="(max-width: 640px) 100vw, 50vw"
+                alt=""
+                width={photo.width}
+                height={photo.height}
+                loading="lazy"
+                decoding="async"
+                class="surf-card-img absolute inset-0 h-full w-full object-cover"
+              />
+              <div class="absolute inset-0 bg-linear-to-t from-canopy/95 via-canopy/15 to-canopy/0"></div>
+              <div class="absolute inset-x-0 bottom-0 p-6 sm:p-8">
+                <span class="font-headline text-xl text-gold">{String(i + 1).padStart(2, '0')}</span>
+                <h3 class="mt-2 font-headline text-3xl font-bold uppercase leading-none text-linen sm:text-4xl">{item.title}</h3>
+                <p class="mt-3 max-w-md text-sm leading-relaxed text-linen/80 sm:text-base">{item.text}</p>
+              </div>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </section>
+
+  {/* ── Cómo trabajamos ─────────────────────────────────────────────────── */}
+  <section class="border-t border-linen/10 px-5 py-20 sm:px-10 sm:py-28">
+    <p class="text-sm font-medium text-gold">{t.steps.eyebrow}</p>
+    <ol class="mt-8 grid gap-10 sm:grid-cols-3 sm:gap-8">
+      {
+        t.steps.items.map((step, i) => (
+          <li data-reveal style={`--reveal-delay:${i * 120}ms`}>
+            <span class="block font-headline text-7xl font-bold leading-none text-transparent [-webkit-text-stroke:1px_var(--color-gold)] sm:text-8xl">
+              {i + 1}
+            </span>
+            <h3 class="mt-4 font-headline text-2xl font-bold uppercase leading-none text-linen">{step.title}</h3>
+            <p class="mt-3 max-w-xs text-sm leading-relaxed text-linen/70">{step.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  {/* ── Llamada final ───────────────────────────────────────────────────── */}
+  <section class="relative overflow-hidden border-t border-linen/10 px-5 py-28 text-center sm:px-10 sm:py-40">
+    <img
+      src={surfThumb(surfPhotos[4])}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      class="absolute inset-0 h-full w-full object-cover opacity-20"
+      data-parallax="6"
+    />
+    <div class="relative">
+      <p class="text-sm font-medium text-gold">{t.cta.eyebrow}</p>
+      <SplitHeading lines={t.cta.heading} class="mx-auto mt-3 max-w-4xl text-5xl font-bold leading-[0.9] text-linen sm:text-7xl lg:text-8xl" />
+      <p class="mx-auto mt-6 max-w-xl text-base leading-relaxed text-linen/80 sm:text-lg">{t.cta.text}</p>
+      <div class="mt-10 flex flex-wrap items-center justify-center gap-3">
+        <a
+          href={mailto}
+          class="inline-flex items-center gap-2 bg-gold px-7 py-4 font-headline text-xl uppercase tracking-wide text-canopy transition-colors hover:bg-linen"
+        >
+          <Mail class="h-5 w-5" />
+          {t.cta.button}
+        </a>
+        <button
+          type="button"
+          class="inline-flex items-center gap-2 border border-linen/30 px-5 py-4 font-headline text-lg uppercase tracking-wide text-linen transition-colors hover:border-gold hover:text-gold"
+          data-copy={contactEmail}
+          data-copied={t.cta.copied}
+        >
+          <Copy class="h-4 w-4" />
+          <span data-copy-label>{t.cta.copy}</span>
+        </button>
+      </div>
+      <p class="mt-6 text-sm text-linen/60">{contactEmail}</p>
+      <a
+        href={path('home', lang)}
+        class="mt-10 inline-flex items-center gap-2 font-headline text-lg uppercase tracking-wide text-linen/70 transition-colors hover:text-gold"
+      >
+        {t.cta.portfolio} <ArrowRight class="h-4 w-4" />
+      </a>
+    </div>
+  </section>
+
+  {/* ── Visor a pantalla completa ───────────────────────────────────────── */}
+  <dialog class="surf-viewer" aria-label={t.gallery.dialog} data-lenis-prevent data-viewer>
+    <div class="surf-viewer-stage" data-stage>
+      <img alt="" class="surf-viewer-low" data-low />
+      <img alt="" sizes="100vw" class="surf-viewer-full" data-full-img />
+    </div>
+    <p class="absolute left-5 top-5 font-headline text-lg uppercase tracking-wide text-linen">
+      <span data-viewer-name></span>
+      <span class="ml-3 text-sm text-linen/60" data-viewer-count></span>
+    </p>
+    <button type="button" class="surf-viewer-btn right-3 top-3" aria-label={t.gallery.close} data-close>
+      <X class="h-6 w-6" />
+    </button>
+    <button type="button" class="surf-viewer-btn left-2 top-1/2 -translate-y-1/2 sm:left-5" aria-label={t.gallery.prev} data-prev>
+      <ArrowLeft class="h-6 w-6" />
+    </button>
+    <button type="button" class="surf-viewer-btn right-2 top-1/2 -translate-y-1/2 sm:right-5" aria-label={t.gallery.next} data-next>
+      <ArrowRight class="h-6 w-6" />
+    </button>
+  </dialog>
+</BaseLayout>
+
+<style is:global>
+  /* Solo se animan transform y opacity. */
+  .surf-slide {
+    opacity: 0;
+    transition: opacity 1.4s ease;
+  }
+  .surf-slide.is-active {
+    opacity: 1;
+  }
+  @keyframes surf-kenburns {
+    from {
+      transform: scale(1.12) translate3d(1.5%, 1%, 0);
+    }
+    to {
+      transform: scale(1) translate3d(0, 0, 0);
+    }
+  }
+  @keyframes surf-fill {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes surf-in {
+    from {
+      opacity: 0;
+      transform: translateY(1.25rem);
+    }
+  }
+  .surf-dot-fill {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  .surf-dot.is-done .surf-dot-fill {
+    transform: scaleX(1);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .surf-slide.is-active img,
+    .surf-slide.is-leaving img {
+      animation: surf-kenburns 9s cubic-bezier(0.25, 0.1, 0.25, 1) both;
+    }
+    .surf-dot.is-active .surf-dot-fill {
+      animation: surf-fill var(--surf-interval, 6s) linear both;
+    }
+    .surf-hero[data-paused] .surf-dot.is-active .surf-dot-fill,
+    .surf-hero[data-paused] .surf-slide img {
+      animation-play-state: paused;
+    }
+    .surf-fade {
+      animation: surf-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both;
+    }
+  }
+
+  /* Filtros */
+  .surf-chip {
+    border: 1px solid color-mix(in srgb, var(--color-linen) 25%, transparent);
+    padding: 0.4rem 1rem;
+    font-family: var(--font-headline);
+    font-size: 1.125rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-linen);
+    transition:
+      background-color 0.3s,
+      color 0.3s,
+      border-color 0.3s;
+  }
+  .surf-chip sup {
+    color: var(--color-gold);
+    font-size: 0.7em;
+    margin-left: 0.15em;
+  }
+  .surf-chip:hover {
+    border-color: var(--color-gold);
+  }
+  .surf-chip[aria-pressed='true'] {
+    background: var(--color-gold);
+    border-color: var(--color-gold);
+    color: var(--color-canopy);
+  }
+  .surf-chip[aria-pressed='true'] sup {
+    color: var(--color-canopy);
+  }
+
+  /*
+    Cuadrícula justificada: cada foto ocupa en su fila un ancho proporcional a su formato,
+    así se ven enteras (sin recortes) y las filas quedan al mismo alto.
+  */
+  .surf-grid {
+    --row: 9.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .surf-grid::after {
+    content: '';
+    flex-grow: 1000000;
+  }
+  @media (min-width: 640px) {
+    .surf-grid {
+      --row: 15rem;
+      gap: 0.625rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .surf-grid {
+      --row: 19rem;
+    }
+  }
+  @media (min-width: 1600px) {
+    .surf-grid {
+      --row: 23rem;
+    }
+  }
+  .surf-tile {
+    flex-grow: calc(var(--w) / var(--h) * 100);
+    flex-basis: calc(var(--row) * var(--w) / var(--h));
+    aspect-ratio: var(--w) / var(--h);
+    max-width: 100%;
+  }
+  /* Con JavaScript, surf.ts calcula el ancho y el alto de cada foto (filas del mismo alto, sin huecos). */
+  .surf-grid.is-js .surf-tile {
+    flex: none;
+    aspect-ratio: auto;
+  }
+  .surf-tile-img,
+  .surf-card-img {
+    transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .surf-tile-caption {
+    opacity: 0;
+    transform: translateY(0.75rem);
+    transition:
+      opacity 0.4s ease,
+      transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @media (hover: hover) {
+    .surf-tile button:hover .surf-tile-img,
+    .surf-card:hover .surf-card-img {
+      transform: scale(1.06);
+    }
+    .surf-tile button:hover .surf-tile-caption,
+    .surf-tile button:focus-visible .surf-tile-caption {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html.js .surf-tile {
+      opacity: 0;
+      transform: translateY(2rem) scale(0.97);
+      transition:
+        opacity 0.8s ease,
+        transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+      transition-delay: var(--tile-delay, 0ms);
+    }
+    html.js .surf-tile.is-in {
+      opacity: 1;
+      transform: none;
+    }
+    html.js .surf-tile.is-out {
+      opacity: 0;
+      transform: scale(0.94);
+      transition-duration: 0.25s;
+      transition-delay: 0ms;
+    }
+    .surf-strip-track {
+      animation: marquee 60s linear infinite;
+    }
+    .surf-strip:hover .surf-strip-track {
+      animation-play-state: paused;
+    }
+  }
+
+  /* Visor */
+  .surf-viewer {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: rgb(0 0 0 / 0.96);
+    color: var(--color-linen);
+    overscroll-behavior: contain;
+  }
+  .surf-viewer::backdrop {
+    background: rgb(0 0 0 / 0.96);
+  }
+  .surf-viewer-stage {
+    position: absolute;
+    inset: 4rem 0.75rem;
+  }
+  @media (min-width: 640px) {
+    .surf-viewer-stage {
+      inset: 4.5rem 5rem;
+    }
+  }
+  .surf-viewer-stage img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .surf-viewer-full {
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  .surf-viewer-full.is-loaded {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .surf-viewer[open] .surf-viewer-stage {
+      animation: surf-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+  }
+  .surf-viewer-btn {
+    position: absolute;
+    padding: 0.75rem;
+    color: color-mix(in srgb, var(--color-linen) 75%, transparent);
+    transition: color 0.2s;
+  }
+  .surf-viewer-btn:hover {
+    color: var(--color-gold);
+  }
+</style>
+
+<script>
+  import { initSurfPage } from '@/scripts/surf';
+  initSurfPage();
+</script>

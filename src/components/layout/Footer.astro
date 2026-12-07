@@ -4,7 +4,7 @@ import FooterColumn from './FooterColumn.astro';
 import LogoMark from '@/components/brand/LogoMark.astro';
 import LanguageSwitch from './LanguageSwitch.astro';
 import { author, socialLinks } from '@/lib/data';
-import { isProjectPath, isRoute, normalizePath, path, toLang } from '@/i18n/routes';
+import { isHiddenRoute, isProjectPath, isRoute, normalizePath, path, toLang } from '@/i18n/routes';
 import { useTranslations } from '@/i18n/ui';
 
 const lang = toLang(Astro.currentLocale);
@@ -21,9 +21,14 @@ const siteMap = [
 
 const year = new Date().getFullYear();
 
-// La llamada final sobra donde ya hay una justo encima (proyecto, servicios) o donde ya estás en el formulario.
+// La llamada final sobra donde ya hay una justo encima (proyecto, servicios, surf) o donde ya estás en el formulario.
 const pathname = normalizePath(Astro.url.pathname);
-const showCta = !(isRoute(pathname, 'contact') || isRoute(pathname, 'services') || isProjectPath(pathname));
+const showCta = !(
+  isRoute(pathname, 'contact') ||
+  isRoute(pathname, 'services') ||
+  isProjectPath(pathname) ||
+  isHiddenRoute(pathname, 'surf')
+);
 ---
 
 <footer class="bg-canopy text-linen">
